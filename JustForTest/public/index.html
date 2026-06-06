@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Securify - Interactive Vulnerability Sandbox</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- CSS Link -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-container">
+    <div class="glow-sphere glow-1"></div>
+    <div class="glow-sphere glow-2"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">🛡️</div>
+        <div class="brand-name">
+          <h2>Securify</h2>
+          <span>Vulnerability Sandbox</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-item active" onclick="switchTab('dashboard')">
+          <span class="icon">📊</span> Dashboard
+        </button>
+        <button class="nav-item" onclick="switchTab('command-injection')">
+          <span class="icon">💻</span> Command Injection
+        </button>
+        <button class="nav-item" onclick="switchTab('sqli')">
+          <span class="icon">🗄️</span> SQL Injection
+        </button>
+        <button class="nav-item" onclick="switchTab('ssrf')">
+          <span class="icon">📡</span> SSRF
+        </button>
+        <button class="nav-item" onclick="switchTab('path-traversal')">
+          <span class="icon">📂</span> Path Traversal
+        </button>
+        <button class="nav-item" onclick="switchTab('xss')">
+          <span class="icon">⚡</span> Reflected XSS
+        </button>
+      </nav>
+
+      <div class="warning-footer">
+        <div class="warning-icon">⚠️</div>
+        <p><strong>Warning:</strong> This application is deliberately vulnerable. Running this in production environments is highly unsafe.</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- DASHBOARD TAB -->
+      <section id="dashboard" class="tab-content active">
+        <div class="welcome-card">
+          <h1>Welcome to the Securify Sandbox</h1>
+          <p class="subtitle">An interactive environment containing critical and moderate security vulnerabilities designed for educational training, code auditing, and DevSecOps learning.</p>
+        </div>
+
+        <div class="grid-container">
+          <!-- Vuln Card 1 -->
+          <div class="vuln-summary-card" onclick="switchTab('command-injection')">
+            <div class="card-badge badge-critical">Critical Risk</div>
+            <h3>OS Command Injection</h3>
+            <p>Executes shell commands directly with unsanitized parameters. Allows complete takeover of the server host process.</p>
+            <div class="card-footer">
+              <span>Go to testbed &rarr;</span>
+            </div>
+          </div>
+
+          <!-- Vuln Card 2 -->
+          <div class="vuln-summary-card" onclick="switchTab('sqli')">
+            <div class="card-badge badge-critical">Critical Risk</div>
+            <h3>SQL Injection (SQLi)</h3>
+            <p>Constructs dynamic SQL queries directly from user-supplied parameters. Bypass authentication or read sensitive data.</p>
+            <div class="card-footer">
+              <span>Go to testbed &rarr;</span>
+            </div>
+          </div>
+
+          <!-- Vuln Card 3 -->
+          <div class="vuln-summary-card" onclick="switchTab('ssrf')">
+            <div class="card-badge badge-critical">Critical Risk</div>
+            <h3>SSRF</h3>
+            <p>Forces the backend server to make requests to arbitrary external or internal network resources, exposing local services.</p>
+            <div class="card-footer">
+              <span>Go to testbed &rarr;</span>
+            </div>
+          </div>
+
+          <!-- Vuln Card 4 -->
+          <div class="vuln-summary-card" onclick="switchTab('path-traversal')">
+            <div class="card-badge badge-medium">Medium Risk</div>
+            <h3>Path Traversal (LFI)</h3>
+            <p>Retrieves files from disk using unvalidated paths. Allows unauthorized reading of sensitive system configurations and code assets.</p>
+            <div class="card-footer">
+              <span>Go to testbed &rarr;</span>
+            </div>
+          </div>
+
+          <!-- Vuln Card 5 -->
+          <div class="vuln-summary-card" onclick="switchTab('xss')">
+            <div class="card-badge badge-medium">Medium Risk</div>
+            <h3>Reflected XSS</h3>
+            <p>Reflects user input from search queries back into the DOM using raw HTML injection. Leads to script execution in client browsers.</p>
+            <div class="card-footer">
+              <span>Go to testbed &rarr;</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-banner">
+          <h3>How to start?</h3>
+          <p>Choose a vulnerability from the navigation menu. Each sandbox page features an interactive terminal or exploit zone alongside a reference guide detailing the vulnerable code, an exploitation walkthrough, and recommended secure remediation methods.</p>
+        </div>
+      </section>
+
+      <!-- COMMAND INJECTION TAB -->
+      <section id="command-injection" class="tab-content">
+        <div class="content-header">
+          <div class="badge badge-critical">OS Command Injection</div>
+          <h1>Network Diagnostics Console</h1>
+          <p>An interactive tool designed to let system administrators ping devices. Due to lack of input validation, it can run arbitrary system commands.</p>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- Sandbox Workspace -->
+          <div class="sandbox-panel">
+            <h2>Interactive Testbed</h2>
+            
+            <div class="control-group">
+              <label for="ping-ip">Target IP Address / Domain Name</label>
+              <div class="input-action-group">
+                <input type="text" id="ping-ip" placeholder="e.g. 127.0.0.1" value="127.0.0.1">
+                <button class="btn btn-primary" id="btn-ping" onclick="runPing()">Execute Ping</button>
+              </div>
+            </div>
+
+            <div class="terminal-container">
+              <div class="terminal-header">
+                <div class="terminal-dots">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="terminal-title">bash - ping -n 1</div>
+              </div>
+              <pre id="ping-terminal" class="terminal-body">Waiting for ping command initiation...</pre>
+            </div>
+
+            <div class="cheat-sheet">
+              <h4>💡 Try Exploit Payloads:</h4>
+              <div class="payload-buttons">
+                <button class="payload-btn" onclick="setPayload('ping-ip', '127.0.0.1 & whoami')"><code>127.0.0.1 & whoami</code></button>
+                <button class="payload-btn" onclick="setPayload('ping-ip', '127.0.0.1 & dir')"><code>127.0.0.1 & dir</code></button>
+                <button class="payload-btn" onclick="setPayload('ping-ip', '127.0.0.1 & echo VULNERABILITY_CONFIRMED')"><code>127.0.0.1 & echo VULN</code></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documentation Panel -->
+          <div class="doc-panel">
+            <h2>Vulnerability Report</h2>
+            <div class="doc-card">
+              <h3>Vulnerability Detail</h3>
+              <p>The application takes an IP address query parameter and interpolates it straight into the terminal shell executing `ping -n 1 ${ip}`.</p>
+              
+              <h3>Vulnerable Code</h3>
+              <pre class="code-snippet"><code>// In server.js
+app.get('/api/ping', (req, res) => {
+  const ip = req.query.ip;
+  const command = `ping -n 1 \${ip}`; // Directly interpolated!
+  exec(command, (error, stdout, stderr) => { ... });
+});</code></pre>
+
+              <h3>Remediation Plan</h3>
+              <p>Avoid using shell execution models. Alternatively, validate the IP input strictly using regular expressions to ensure it only conforms to IPv4 or IPv6 standards:</p>
+              <pre class="code-snippet"><code>const ipRegex = /^[a-zA-Z0-9.-]+$/;
+if (!ipRegex.test(ip)) {
+  return res.status(400).send("Invalid format");
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SQL INJECTION TAB -->
+      <section id="sqli" class="tab-content">
+        <div class="content-header">
+          <div class="badge badge-critical">SQL Injection (SQLi)</div>
+          <h1>User Registry Search</h1>
+          <p>A directory lookup interface to query company members by username. User queries are dynamically interpolated into the query builder.</p>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- Sandbox Workspace -->
+          <div class="sandbox-panel">
+            <h2>Interactive Testbed</h2>
+            
+            <div class="control-group">
+              <label for="sqli-username">Search User Profile</label>
+              <div class="input-action-group">
+                <input type="text" id="sqli-username" placeholder="e.g. admin" value="admin">
+                <button class="btn btn-primary" onclick="runSqlSearch()">Search Profile</button>
+              </div>
+            </div>
+
+            <div class="query-box">
+              <h4>Constructed SQL Query:</h4>
+              <pre><code id="sqli-query">SELECT id, username, role FROM users WHERE username = '...'</code></pre>
+            </div>
+
+            <div class="results-table-container">
+              <h4>Database Output:</h4>
+              <table id="sqli-results">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Secret Info</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="4" class="no-data">No query executed yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="cheat-sheet">
+              <h4>💡 Try Exploit Payloads:</h4>
+              <div class="payload-buttons">
+                <button class="payload-btn" onclick="setPayload('sqli-username', `admin' OR '1'='1`)"><code>admin' OR '1'='1</code></button>
+                <button class="payload-btn" onclick="setPayload('sqli-username', `' UNION SELECT null, null, null, secret FROM users --`)"><code>' UNION SELECT null, null, null, secret ...</code></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documentation Panel -->
+          <div class="doc-panel">
+            <h2>Vulnerability Report</h2>
+            <div class="doc-card">
+              <h3>Vulnerability Detail</h3>
+              <p>User parameters are embedded directly into SQL strings without parametrization or using ORM abstraction interfaces.</p>
+              
+              <h3>Vulnerable Code</h3>
+              <pre class="code-snippet"><code>// In server.js
+const query = `SELECT id, username, role FROM users WHERE username = '\${username}'`;
+// String concatenation logic is used to dispatch query...</code></pre>
+
+              <h3>Remediation Plan</h3>
+              <p>Always use parameterized queries/prepared statements, or implement object-relational mapping frameworks (like Sequelize or Knex.js):</p>
+              <pre class="code-snippet"><code>// Parameterization logic example
+const query = 'SELECT id, username, role FROM users WHERE username = ?';
+db.execute(query, [username]);</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SSRF TAB -->
+      <section id="ssrf" class="tab-content">
+        <div class="content-header">
+          <div class="badge badge-critical">Server-Side Request Forgery</div>
+          <h1>API Integration Proxy</h1>
+          <p>This sandbox utility acts as a content proxy, helping fetch schemas and payload responses from other service integration endpoints.</p>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- Sandbox Workspace -->
+          <div class="sandbox-panel">
+            <h2>Interactive Testbed</h2>
+            
+            <div class="control-group">
+              <label for="ssrf-url">Resource Integration Target Endpoint</label>
+              <div class="input-action-group">
+                <input type="text" id="ssrf-url" placeholder="e.g. https://httpbin.org/get" value="http://localhost:3000/api/internal/metadata">
+                <button class="btn btn-primary" onclick="runFetchProxy()">Request Proxy</button>
+              </div>
+            </div>
+
+            <div class="terminal-container">
+              <div class="terminal-header">
+                <div class="terminal-dots">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="terminal-title">proxy-fetcher --verbose</div>
+              </div>
+              <pre id="ssrf-terminal" class="terminal-body">Waiting for URL fetch sequence...</pre>
+            </div>
+
+            <div class="cheat-sheet">
+              <h4>💡 Try Exploit Payloads:</h4>
+              <div class="payload-buttons">
+                <button class="payload-btn" onclick="setPayload('ssrf-url', 'http://localhost:3000/api/internal/metadata')"><code>http://localhost:3000/api/internal/metadata</code></button>
+                <button class="payload-btn" onclick="setPayload('ssrf-url', 'http://127.0.0.1:3000/api/internal/metadata')"><code>http://127.0.0.1:3000/api/internal/metadata</code></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documentation Panel -->
+          <div class="doc-panel">
+            <h2>Vulnerability Report</h2>
+            <div class="doc-card">
+              <h3>Vulnerability Detail</h3>
+              <p>The proxy tool accepts arbitrary destination addresses and does not enforce a whitelist restricting access to localhost interfaces or loopback endpoints.</p>
+              
+              <h3>Vulnerable Code</h3>
+              <pre class="code-snippet"><code>// In server.js
+app.get('/api/fetch', (req, res) => {
+  const targetUrl = req.query.url;
+  // Request is dispatched immediately to client protocol handler
+  client.get(targetUrl, (response) => { ... });
+});</code></pre>
+
+              <h3>Remediation Plan</h3>
+              <p>Enforce domain whitelist controls, filter loopback IP networks (e.g. 127.0.0.1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16), and resolve target addresses through safe local DNS interfaces.</p>
+              <pre class="code-snippet"><code>// SSRF Safe Filtering logic
+const parsed = new URL(targetUrl);
+if (['localhost', '127.0.0.1'].includes(parsed.hostname)) {
+  return res.status(403).send("Host forbidden");
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PATH TRAVERSAL TAB -->
+      <section id="path-traversal" class="tab-content">
+        <div class="content-header">
+          <div class="badge badge-medium">Path Traversal (LFI)</div>
+          <h1>System Log Explorer</h1>
+          <p>This panel allows developers to view server logs for diagnostic reviews. However, path parameters are not sanitized, enabling file system navigation.</p>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- Sandbox Workspace -->
+          <div class="sandbox-panel">
+            <h2>Interactive Testbed</h2>
+            
+            <div class="control-row">
+              <div class="control-group fill">
+                <label for="log-select">Select Log File</label>
+                <select id="log-select" onchange="onLogSelectChange()">
+                  <option value="system.log">System Logs (system.log)</option>
+                  <option value="db.log">Database Logs (db.log)</option>
+                  <option value="custom">Custom File Path...</option>
+                </select>
+              </div>
+              
+              <div class="control-group fill hide" id="custom-path-group">
+                <label for="log-custom-path">File Path Input</label>
+                <input type="text" id="log-custom-path" placeholder="e.g. system.log">
+              </div>
+
+              <div class="control-group align-bottom">
+                <button class="btn btn-primary" onclick="readLog()">Fetch Log Data</button>
+              </div>
+            </div>
+
+            <div class="file-view-container">
+              <div class="file-meta">
+                <span class="file-icon">📄</span>
+                <span class="file-path-display" id="resolved-path">No file loaded</span>
+              </div>
+              <pre class="file-content" id="log-content-display">Select a log file or enter a custom path to display contents.</pre>
+            </div>
+
+            <div class="cheat-sheet">
+              <h4>💡 Try Exploit Payloads:</h4>
+              <div class="payload-buttons">
+                <button class="payload-btn" onclick="useTraversalPayload('../package.json')"><code>../package.json</code></button>
+                <button class="payload-btn" onclick="useTraversalPayload('../server.js')"><code>../server.js</code></button>
+                <button class="payload-btn" onclick="useTraversalPayload('../logs/system.log')"><code>../logs/system.log</code></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documentation Panel -->
+          <div class="doc-panel">
+            <h2>Vulnerability Report</h2>
+            <div class="doc-card">
+              <h3>Vulnerability Detail</h3>
+              <p>The application resolves directories using `path.join(__dirname, 'logs', fileName)` and reads files directly. There is no code preventing files outside the `/logs/` folder from being accessed via directory traversal (`../`).</p>
+              
+              <h3>Vulnerable Code</h3>
+              <pre class="code-snippet"><code>// In server.js
+const filePath = path.join(__dirname, 'logs', fileName);
+const content = fs.readFileSync(filePath, 'utf8'); // Lacks confinement check!</code></pre>
+
+              <h3>Remediation Plan</h3>
+              <p>Validate that the resolved canonical path strictly starts with the base logs directory:</p>
+              <pre class="code-snippet"><code>const safeDir = path.resolve(__dirname, 'logs');
+const targetPath = path.resolve(safeDir, fileName);
+
+if (!targetPath.startsWith(safeDir)) {
+  return res.status(403).send("Access Denied");
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REFLECTED XSS TAB -->
+      <section id="xss" class="tab-content">
+        <div class="content-header">
+          <div class="badge badge-medium">Reflected XSS</div>
+          <h1>Vulnerable Query Portal</h1>
+          <p>A mock database query search component. Input queries are displayed inside the webpage search banner without encoding, enabling script execution.</p>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- Sandbox Workspace -->
+          <div class="sandbox-panel">
+            <h2>Interactive Testbed</h2>
+            
+            <div class="control-group">
+              <label for="search-input">Search database entries</label>
+              <div class="input-action-group">
+                <input type="text" id="search-input" placeholder="Enter keywords..." value="Firewall configuration">
+                <button class="btn btn-primary" onclick="executeSearch()">Search</button>
+              </div>
+            </div>
+
+            <!-- Dynamic Search Render Area -->
+            <div class="search-output-container" id="search-output">
+              <div class="search-result-banner">
+                <h3>Search results will display here.</h3>
+              </div>
+            </div>
+
+            <div class="cheat-sheet">
+              <h4>💡 Try Exploit Payloads:</h4>
+              <div class="payload-buttons">
+                <button class="payload-btn" onclick="setPayload('search-input', '<img src=x onerror=alert(\'XSS-Alert!\')>')"><code>&lt;img src=x onerror=alert('XSS-Alert!')&gt;</code></button>
+                <button class="payload-btn" onclick="setPayload('search-input', '<svg onload=alert(document.cookie)>')"><code>&lt;svg onload=alert(document.cookie)&gt;</code></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documentation Panel -->
+          <div class="doc-panel">
+            <h2>Vulnerability Report</h2>
+            <div class="doc-card">
+              <h3>Vulnerability Detail</h3>
+              <p>The Express endpoint returns HTML without sanitizing the `q` query parameter. Additionally, the client-side code renders this response using `.innerHTML` directly, enabling HTML/JavaScript execution in context.</p>
+              
+              <h3>Vulnerable Code</h3>
+              <pre class="code-snippet"><code>// Server: Directly reflecting unescaped string
+res.send(`<h3>Search results for: \${query}</h3>`);
+
+// Client: Appending text dynamically
+searchOutput.innerHTML = responseText;</code></pre>
+
+              <h3>Remediation Plan</h3>
+              <p>Sanitize output characters (escaping symbols like `<`, `>`, `&`, `"`, `'`) or write values safely using `textContent` / `innerText` on the UI DOM layer, rather than injecting innerHTML directly.</p>
+              <pre class="code-snippet"><code>// Client safe insertion
+const safeSpan = document.createElement('span');
+safeSpan.textContent = rawSearchQuery;
+resultsDiv.appendChild(safeSpan);</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- JavaScript Link -->
+  <script src="app.js"></script>
+</body>
+</html>
